@@ -10,3 +10,4 @@ reports/
 *.mp4
 *.mov
 clips.json
+__pycache__/
