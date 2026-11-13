@@ -1,0 +1,53 @@
+{
+  "_placeholder": true,
+  "_README": "PLACEHOLDER DATA ONLY. These file names, times and dates are NOT real plays. Copy this file to clips.json, delete the _placeholder line, and enter real timestamps from your own footage. The script refuses to render while _placeholder is true.",
+  "clips": [
+    {
+      "id": "PLACEHOLDER-01",
+      "file": "PLACEHOLDER_game1.mp4",
+      "start": "0:00.00",
+      "end": "0:05.00",
+      "play_type": "dunk",
+      "rank": 1,
+      "slot": "close",
+      "move_start": "0:01.00",
+      "basket_time": "0:04.00",
+      "game_date": "YYYY-MM-DD (optional, real date only)",
+      "label": "optional short caption, e.g. VS OPPONENT",
+      "prominent_call": true,
+      "crop": { "x": 0, "y": 0, "w": 608, "h": 1080 },
+      "crop_keyframes": [
+        { "time": "0:01.00", "x": 0 },
+        { "time": "0:03.50", "x": 0 }
+      ]
+    },
+    {
+      "id": "PLACEHOLDER-02",
+      "file": "PLACEHOLDER_game2.mov",
+      "start": "0:00.00",
+      "end": "0:05.00",
+      "play_type": "three-pointer",
+      "rank": 2,
+      "basket_time": "0:04.00",
+      "slowmo": { "start": "0:03.20", "end": "0:04.00", "factor": 0.5 }
+    },
+    {
+      "id": "PLACEHOLDER-03",
+      "file": "PLACEHOLDER_game2.mov",
+      "start": "0:00.00",
+      "end": "0:06.00",
+      "play_type": "assist",
+      "rank": 5,
+      "basket_time": "0:05.00",
+      "transition_in": "cut"
+    },
+    {
+      "id": "PLACEHOLDER-04",
+      "file": "PLACEHOLDER_game3.mp4",
+      "start": "0:00.00",
+      "end": "0:03.00",
+      "play_type": "celebration",
+      "rank": 1
+    }
+  ]
+}

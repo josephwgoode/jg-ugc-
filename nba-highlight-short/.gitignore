@@ -1,0 +1,12 @@
+# your footage, music and renders stay local
+input/*
+!input/.gitkeep
+audio/*
+!audio/.gitkeep
+fonts/*
+!fonts/.gitkeep
+build/
+reports/
+*.mp4
+*.mov
+clips.json

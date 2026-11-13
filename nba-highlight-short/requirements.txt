@@ -1,0 +1,5 @@
+# The script itself uses only the Python 3.9+ standard library.
+# External tool (not pip-installable): FFmpeg 5.0+ with ffprobe, libx264 and AAC, on your PATH.
+#
+# Optional: precise text-width fitting for overlays. Without it a conservative estimate is used.
+Pillow>=9.0

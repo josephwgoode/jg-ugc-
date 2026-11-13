@@ -1,0 +1,40 @@
+{
+  "player_name": "Darius Acuff Jr.",
+  "team_name": "Sacramento Kings",
+  "team_short": "SACRAMENTO",
+  "title_text": "DARIUS ACUFF JR.",
+  "subtitle_text": "SEASON HIGHLIGHTS",
+  "end_text": "DARIUS ACUFF JR. | SACRAMENTO",
+
+  "colors": { "primary": "#5A2D81", "text": "#FFFFFF", "dark": "#000000" },
+  "font_file": "fonts/Display-Bold.ttf",
+
+  "input_dir": "input",
+  "audio_dir": "audio",
+  "music_file": null,
+  "music_start_seconds": 0.0,
+  "music_volume_db": -18.0,
+  "music_duck_db": -9.0,
+  "game_audio_gain_db": 0.0,
+
+  "output": "nba_highlight_short.mp4",
+  "preview_output": "nba_highlight_short_preview.mp4",
+  "work_dir": "build",
+  "reports_dir": "reports",
+
+  "video_bitrate_mbps": 14,
+  "video_maxrate_mbps": 16,
+  "audio_bitrate_kbps": 256,
+  "loudness": { "integrated_lufs": -14.0, "true_peak_dbtp": -1.0, "lra": 11.0 },
+  "end_fade_seconds": 1.0,
+  "audio_join_fade_ms": 25,
+  "crossfade_frames": 8,
+
+  "show_game_dates": true,
+  "max_head_trim_seconds": 0.5,
+  "max_tail_trim_seconds": 0.5,
+  "min_follow_seconds": 0.6,
+  "min_clip_seconds": 1.5,
+  "long_clip_warning_seconds": 9.0,
+  "allow_replays": false
+}
