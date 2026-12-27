@@ -14,7 +14,14 @@ import moments
 import store
 
 PT = ZoneInfo("America/Los_Angeles")
-SLOTS = [("tiktok", time(11)), ("tiktok", time(14, 30)), ("tiktok", time(19)), ("youtube", time(19))]
+SLOTS = {
+    "coachjoegoode": [("tiktok", time(11)), ("tiktok", time(14, 30)), ("tiktok", time(19)), ("youtube", time(19))],
+    "theshammgodcrossover": [("instagram", time(12)), ("instagram", time(18))],
+}
+NAMES = {  # page: (chip on the clip, credit for own footage)
+    "coachjoegoode": ("COACH JOE GOODE HQ", "Coach Joe Goode"),
+    "theshammgodcrossover": ("THE SHAMMGOD CROSSOVER", "@theshammgodcrossover"),
+}
 
 
 def home():
@@ -24,19 +31,19 @@ def home():
     return p
 
 
-def next_slots(now, count_days=1):
+def next_slots(now, count_days=1, page="coachjoegoode"):
     """The next open day of posting times: today's if none have passed, else tomorrow's."""
     now = now.astimezone(PT)
     day = now.date()
-    if now.time() >= SLOTS[0][1]:
+    if now.time() >= SLOTS[page][0][1]:
         day += timedelta(days=1)
     return [{"platform": p, "publishAt": datetime.combine(day + timedelta(days=n), t, PT).isoformat()}
-            for n in range(count_days) for p, t in SLOTS]
+            for n in range(count_days) for p, t in SLOTS[page]]
 
 
-def fetch(db, key, file=None):
+def fetch(db, key, file=None, page="coachjoegoode"):
     video = store.get(db, key)
-    permit = store.require_clearance(db, video)
+    permit = store.require_clearance(db, video, page)
     stem = key.replace(":", "_")
     folder = home() / "sources"
     if file:
@@ -57,22 +64,22 @@ def fetch(db, key, file=None):
     return dest
 
 
-def render_clip(db, key, start, end, hook, captions):
+def render_clip(db, key, start, end, hook, captions, page="coachjoegoode"):
     from render import render  # needs Pillow; the other commands do not
     video = store.get(db, key)
-    permit = store.require_clearance(db, video)  # permission may have ended since the download
+    permit = store.require_clearance(db, video, page)  # permission may have ended since the download
     if not video["source_file"]:
         raise ValueError(f"fetch {key} first")
     if permit["basis"] != "own" and not video["handle"]:
         raise ValueError("no creator handle on record, so the clip cannot be credited")
     names = {"instagram": "Instagram", "tiktok": "TikTok", "youtube": "YouTube", "x": "X"}
-    credit = ("Coach Joe Goode" if permit["basis"] == "own"
+    credit = (NAMES[page][1] if permit["basis"] == "own"
               else f"Video: @{video['handle']} on {names[video['platform']]}")
     if permit["basis"] == "cc":
         credit += " (CC BY)"
-    out = home() / "clips" / f"{key.replace(':', '_')}_{start:g}-{end:g}.mp4"
-    render(video["source_file"], out, start, end, hook, credit, captions)
-    store.update(db, key, status="rendered", clip_file=str(out), basis_used=permit["basis"])
+    out = home() / "clips" / f"{key.replace(':', '_')}_{page}_{start:g}-{end:g}.mp4"
+    render(video["source_file"], out, start, end, hook, credit, captions, NAMES[page][0])
+    store.update(db, key, status="rendered", clip_file=str(out), page=page, basis_used=permit["basis"])
     return out
 
 
@@ -114,12 +121,16 @@ def main(argv=None):
     p.add_argument("--result-views", type=int)
     p.add_argument("--note")
     sub.add_parser("slots")
+    p = sub.add_parser("reposts", help="Reels to repost with Instagram's own button")
+    p.add_argument("--limit", type=int, default=10)
+    for name in ("permit", "queue", "fetch", "render", "slots"):
+        sub.choices[name].add_argument("--page", choices=store.PAGES, default=store.PAGES[0])
     sub.add_parser("report")
     a = ap.parse_args(argv)
     db = store.connect(home() / "hoops.db")
     try:
         if a.cmd == "permit":
-            print("permit", store.add_permit(db, a.platform, a.basis, a.evidence, a.handle, a.url, a.expires))
+            print("permit", store.add_permit(db, a.platform, a.basis, a.evidence, a.handle, a.url, a.expires, a.page))
         elif a.cmd == "permits":
             print(store.as_json(db.execute("SELECT * FROM permits")))
         elif a.cmd == "revoke":
@@ -131,9 +142,11 @@ def main(argv=None):
             added, rejected = store.ingest(db, json.loads(Path(a.file).read_text()))
             print(json.dumps({"added": added, "rejected": rejected}, indent=2))
         elif a.cmd == "queue":
-            print(store.as_json(store.queue(db, a.lane, a.limit)))
+            print(store.as_json(store.queue(db, a.lane, a.limit, page=a.page)))
+        elif a.cmd == "reposts":
+            print(store.as_json(store.repost_list(db, a.limit)))
         elif a.cmd == "fetch":
-            print(fetch(db, a.key, a.file))
+            print(fetch(db, a.key, a.file, a.page))
         elif a.cmd == "moments":
             src = store.get(db, a.key)["source_file"]
             if not src:
@@ -144,17 +157,17 @@ def main(argv=None):
             print(json.dumps({"windows": wins, "contact_sheet": str(sheet)}, indent=2))
         elif a.cmd == "render":
             caps = json.loads(Path(a.captions).read_text()) if a.captions else []
-            print(render_clip(db, a.key, a.start, a.end, a.hook, caps))
+            print(render_clip(db, a.key, a.start, a.end, a.hook, caps, a.page))
         elif a.cmd == "mark":
             fields = {k: getattr(a, k) for k in ("status", "footage", "post_ref", "result_views", "note")
                       if getattr(a, k) is not None}
             store.update(db, a.key, **fields)
             print("updated", a.key)
         elif a.cmd == "slots":
-            print(json.dumps(next_slots(datetime.now(PT)), indent=2))
+            print(json.dumps(next_slots(datetime.now(PT), page=a.page), indent=2))
         elif a.cmd == "report":
             print(store.as_json(db.execute(
-                "SELECT key,url,handle,title,views,multiplier,basis_used,status,post_ref,result_views,note "
+                "SELECT key,page,url,handle,title,views,multiplier,basis_used,status,post_ref,result_views,note "
                 "FROM videos WHERE status<>'found' ORDER BY result_views IS NULL, result_views DESC")))
     except (store.NotCleared, ValueError, KeyError, OSError) as e:
         print(f"error: {e.args[0] if isinstance(e, KeyError) else e}", file=sys.stderr)

@@ -166,3 +166,50 @@ def test_slots():
         ("tiktok", "2026-12-27T11:00:00-08:00"), ("tiktok", "2026-12-27T14:30:00-08:00"),
         ("tiktok", "2026-12-27T19:00:00-08:00"), ("youtube", "2026-12-27T19:00:00-08:00")]
     assert hoops.next_slots(datetime(2026, 12, 27, 12, tzinfo=hoops.PT))[0]["publishAt"].startswith("2026-12-28")
+
+
+SHAMM = "theshammgodcrossover"
+
+
+def test_permission_is_only_for_the_page_named(db, clip):
+    store.add_permit(db, "tiktok", "permission", "DM", handle="hooper")
+    store.ingest(db, [item()])
+    assert store.queue(db, "cleared") and store.queue(db, "cleared", page=SHAMM) == []
+    with pytest.raises(store.NotCleared, match=SHAMM):
+        hoops.fetch(db, "tiktok:123", clip, SHAMM)
+    store.add_permit(db, "tiktok", "permission", "DM", handle="hooper", page=SHAMM)
+    hoops.fetch(db, "tiktok:123", clip, SHAMM)
+    hoops.render_clip(db, "tiktok:123", 10, 18, "Hook", [], SHAMM)
+    assert store.get(db, "tiktok:123")["page"] == SHAMM
+
+
+def test_own_footage_works_on_both_pages(db):
+    store.add_permit(db, "tiktok", "own", "Joe's account", handle="hooper")
+    store.ingest(db, [item()])
+    assert store.queue(db, "cleared") and store.queue(db, "cleared", page=SHAMM)
+
+
+def test_repost_list_is_instagram_only_and_never_repeats(db):
+    ig = "https://www.instagram.com/reel/%s"
+    store.ingest(db, [item(), item(platform="instagram", url=ig % "a", multiplier=2),
+                      item(platform="instagram", url=ig % "b", multiplier=9)])
+    assert [r["key"] for r in store.repost_list(db)] == ["instagram:b", "instagram:a"]
+    assert store.repost_list(db) == []
+    assert len(store.queue(db, "not-cleared")) == 3  # still open for DMs and breakdowns
+
+
+def test_old_database_upgrades(tmp_path):
+    import sqlite3
+    old = sqlite3.connect(tmp_path / "o.db")
+    old.executescript(store.SCHEMA)
+    old.execute("INSERT INTO permits(platform,handle,basis,evidence) VALUES('tiktok','hooper','permission','DM')")
+    old.commit()
+    old.close()
+    new = store.connect(tmp_path / "o.db")
+    store.ingest(new, [item()])
+    assert store.queue(new, "cleared") and store.queue(new, "cleared", page=SHAMM) == []
+
+
+def test_instagram_slots():
+    got = hoops.next_slots(datetime(2026, 12, 27, 8, tzinfo=hoops.PT), page=SHAMM)
+    assert [x["publishAt"][11:16] for x in got] == ["12:00", "18:00"]

@@ -8,6 +8,8 @@
 - *Cleared*: own footage, written permission, or Creative Commons, and the uploader actually filmed it. Downloaded and clipped (7-30 s, 1080x1920, hook, captions, branding, credit).
 - *Not cleared*: never downloaded or rendered. Gets a permission DM draft and an original "Coach Joe breaks it down" idea with a redrawn play.
 
+**Second page (added 2026-12-27):** @theshammgodcrossover on Instagram gets a daily list for Instagram's own Repost button, Remix ideas, permission DMs, and cleared clips under its own name. Permission is recorded per page.
+
 **Never:** remove, crop or cover a watermark; post without the user's yes; put permission records in this public repo.
 
 **Approaches:** (1) Mac + vidIQ + ffmpeg, picked: free clipping, private local records. (2) All cloud: platforms are blocked there and there is no private store. (3) OpusClip: needs a paid plan.

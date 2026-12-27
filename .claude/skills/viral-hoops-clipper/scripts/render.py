@@ -11,7 +11,6 @@ W, H = 1080, 1920
 NAVY, ORANGE, LIGHT, WHITE = "#12274A", "#FF7A1A", "#FFB27A", "#F4F5F0"
 VIDEO_TOP, VIDEO_BOTTOM = 390, 1490  # footage sits here whole; text stays outside
 CAPTION_Y = 1550
-CHIP = "COACH JOE GOODE HQ"
 FONTS = (
     "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
     "/Library/Fonts/Arial Bold.ttf",
@@ -47,14 +46,14 @@ def fit(draw, text, sizes, width, max_lines):
     raise ValueError(f"text too long for the screen, shorten it: {text!r}")
 
 
-def header(hook, credit, out):
+def header(hook, credit, chip, out):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     d.rectangle((0, 0, W, VIDEO_TOP), fill=NAVY)
     f = font(30)
-    w = d.textlength(CHIP, font=f)
+    w = d.textlength(chip, font=f)
     d.rounded_rectangle(((W - w) / 2 - 26, 70, (W + w) / 2 + 26, 124), 27, fill=ORANGE)
-    d.text((W / 2, 97), CHIP, font=f, fill=NAVY, anchor="mm")
+    d.text((W / 2, 97), chip, font=f, fill=NAVY, anchor="mm")
     fnt, lines, size = fit(d, hook, (68, 60, 52, 44), 960, 2)
     y = 232 - (len(lines) - 1) * size * 0.58
     for line in lines:
@@ -75,7 +74,7 @@ def caption(text, out):
     img.save(out)
 
 
-def render(src, out, start, end, hook, credit, captions=()):
+def render(src, out, start, end, hook, credit, captions=(), chip="COACH JOE GOODE HQ"):
     """captions: [{"start": s, "end": s, "text": t}], timed from the clip's start."""
     info = probe(src)
     length = end - start
@@ -89,7 +88,7 @@ def render(src, out, start, end, hook, credit, captions=()):
     out = Path(out)
     with tempfile.TemporaryDirectory() as tmp:
         head = Path(tmp) / "head.png"
-        header(hook, credit, head)
+        header(hook, credit, chip, head)
         inputs = ["-ss", str(start), "-t", str(length), "-i", str(src), "-i", str(head)]
         graph = (
             "[0:v]setpts=PTS-STARTPTS,fps=30,split[a][b];"

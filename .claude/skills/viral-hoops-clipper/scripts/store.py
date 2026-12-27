@@ -12,6 +12,7 @@ HOSTS = {
     "youtube": ("youtube.com", "youtu.be"),
     "x": ("x.com", "twitter.com"),
 }
+PAGES = ("coachjoegoode", "theshammgodcrossover")
 BASES = ("own", "permission", "cc")
 STATUSES = ("found", "fetched", "rendered", "drafted", "scheduled", "posted", "skipped")
 
@@ -35,6 +36,11 @@ def connect(path):
     db = sqlite3.connect(path)
     db.row_factory = sqlite3.Row
     db.executescript(SCHEMA)
+    for table, column in (("videos", "page TEXT"), ("videos", "listed_at TEXT"),
+                          ("permits", "page TEXT DEFAULT 'coachjoegoode'")):
+        have = {r["name"] for r in db.execute(f"PRAGMA table_info({table})")}
+        if column.split()[0] not in have:
+            db.execute(f"ALTER TABLE {table} ADD COLUMN {column}")
     return db
 
 
@@ -83,7 +89,10 @@ def video_key(platform, url):
     return f"{platform}:{m[1]}"
 
 
-def add_permit(db, platform, basis, evidence, handle=None, url=None, expires=None):
+def add_permit(db, platform, basis, evidence, handle=None, url=None, expires=None, page=PAGES[0]):
+    """page: the page the creator said yes to. Own and cc permits work on every page."""
+    if page not in PAGES:
+        raise ValueError(f"page must be one of {PAGES}")
     if platform not in HOSTS:
         raise ValueError(f"unknown platform: {platform}")
     if basis not in BASES:
@@ -98,30 +107,31 @@ def add_permit(db, platform, basis, evidence, handle=None, url=None, expires=Non
         date.fromisoformat(expires)
     key = video_key(platform, url) if url else None
     cur = db.execute(
-        "INSERT INTO permits(platform,handle,url,basis,evidence,expires,added_at) VALUES(?,?,?,?,?,?,?)",
-        (platform, norm_handle(handle) or None, key, basis, evidence.strip(), expires, now()))
+        "INSERT INTO permits(platform,handle,url,basis,evidence,expires,added_at,page) VALUES(?,?,?,?,?,?,?,?)",
+        (platform, norm_handle(handle) or None, key, basis, evidence.strip(), expires, now(), page))
     db.commit()
     return cur.lastrowid
 
 
-def clearance(db, video, today=None):
-    """Return the permit that clears this video, or None."""
+def clearance(db, video, today=None, page=PAGES[0]):
+    """Return the permit that clears this video for this page, or None."""
     if video["footage"] != "original":
         return None  # an uploader cannot license footage they did not film
     today = (today or date.today()).isoformat()
     return db.execute(
         """SELECT * FROM permits WHERE revoked=0 AND platform=?
+           AND (basis<>'permission' OR page=?)
            AND (expires IS NULL OR expires>=?)
            AND (url=? OR (url IS NULL AND handle<>'' AND handle=?))
            ORDER BY basis='own' DESC, id LIMIT 1""",
-        (video["platform"], today, video["key"], video["handle"])).fetchone()
+        (video["platform"], page, today, video["key"], video["handle"])).fetchone()
 
 
-def require_clearance(db, video):
-    permit = clearance(db, video)
+def require_clearance(db, video, page=PAGES[0]):
+    permit = clearance(db, video, page=page)
     if permit is None:
         why = ("the uploader is not confirmed as the person who filmed it"
-               if video["footage"] != "original" else "no permission on record")
+               if video["footage"] != "original" else f"no permission on record for @{page}")
         raise NotCleared(f"{video['key']} is not cleared: {why}")
     return permit
 
@@ -173,7 +183,7 @@ def update(db, key, **fields):
     if "status" in fields and fields["status"] not in STATUSES:
         raise ValueError(f"status must be one of {STATUSES}")
     allowed = {"status", "footage", "source_file", "clip_file", "basis_used",
-               "post_ref", "result_views", "note"}
+               "post_ref", "result_views", "note", "page"}
     if not fields or set(fields) - allowed:
         raise ValueError(f"cannot set {set(fields) - allowed}")
     db.execute(f"UPDATE videos SET {','.join(f + '=?' for f in fields)} WHERE key=?",
@@ -181,14 +191,24 @@ def update(db, key, **fields):
     db.commit()
 
 
-def queue(db, lane, limit=10, statuses=("found",)):
+def repost_list(db, limit=10):
+    """Best Instagram Reels not suggested before, for the app's own Repost button."""
+    rows = db.execute(
+        "SELECT * FROM videos WHERE platform='instagram' AND listed_at IS NULL "
+        "ORDER BY multiplier IS NULL, multiplier DESC, views DESC LIMIT ?", (limit,)).fetchall()
+    db.executemany("UPDATE videos SET listed_at=? WHERE key=?", [(now(), r["key"]) for r in rows])
+    db.commit()
+    return rows
+
+
+def queue(db, lane, limit=10, statuses=("found",), page=PAGES[0]):
     """Best first: views against the creator's usual, then raw views."""
     marks = ",".join("?" * len(statuses))
     rows = db.execute(
         f"SELECT * FROM videos WHERE status IN ({marks}) "
         "ORDER BY multiplier IS NULL, multiplier DESC, views DESC", statuses).fetchall()
     want = lane == "cleared"
-    return [r for r in rows if (clearance(db, r) is not None) == want][:limit]
+    return [r for r in rows if (clearance(db, r, page=page) is not None) == want][:limit]
 
 
 def as_json(rows):
