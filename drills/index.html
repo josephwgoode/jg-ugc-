@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10 Free Transition Drills | Coach Joe Goode</title>
+<meta name="description" content="Ten full-court basketball drills your team can run at the next practice. Free PDF with diagrams.">
+<meta property="og:title" content="10 Free Transition Drills">
+<meta property="og:description" content="Full-court drills your team can run at the next practice. Free PDF with diagrams.">
+<meta property="og:image" content="https://josephwgoode.github.io/jg-ugc-/drills/cover.jpg">
+<style>
+@font-face{font-family:BC;font-weight:800;font-style:italic;src:url(fonts/barlow-condensed-latin-800-italic.woff2);font-display:swap}
+@font-face{font-family:IN;font-weight:400;src:url(fonts/inter-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:IN;font-weight:700;src:url(fonts/inter-latin-700-normal.woff2);font-display:swap}
+*{box-sizing:border-box}body{margin:0;font:17px/1.5 IN,Arial,sans-serif;color:#14181f;background:#fff}
+h1,h2{font-family:BC,Impact,sans-serif;font-weight:800;font-style:italic;text-transform:uppercase;line-height:.95;margin:0;text-wrap:balance}h1 em{color:#a6f03a}h1{font-size:clamp(52px,9vw,92px)}h2{font-size:34px;margin-bottom:12px}
+.w{max-width:1040px;margin:auto;padding:0 20px}.top{background:#020817;color:#fff}
+.top .w{display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:center;padding-block:48px}.top p{font-size:19px;margin:16px 0 22px;max-width:32em}
+.top img{width:100%;max-width:380px;justify-self:center;display:block;height:auto}
+form{display:grid;gap:12px;max-width:440px}label{font-weight:700;font-size:15px;display:grid;gap:5px}
+input{font:17px IN,Arial;padding:13px 14px;border:2px solid #fff;border-radius:6px;width:100%;color:#14181f;background:#fff}
+button{text-transform:uppercase;font:italic 800 25px BC,Arial;padding:14px;border:0;border-radius:6px;background:#a6f03a;color:#020817;cursor:pointer}button:hover{background:#bdf768}
+:focus-visible{outline:3px solid #1769ff;outline-offset:2px}small{font-size:14px;line-height:1.45}
+#msg{font-weight:700;margin:0;font-size:16px}#msg:empty{display:none}
+.in{display:grid;grid-template-columns:1fr 1fr;gap:48px;padding-block:56px;align-items:center}.in img{width:100%;height:auto;border:1px solid #cdd4e0}
+ul{padding-left:20px;margin:0}li{margin-bottom:9px}
+.me{background:#0b1f4d;color:#fff}.me .w{display:flex;gap:24px;align-items:center;padding-block:36px}.me img{width:120px;height:120px;border-radius:50%}.me p{margin:0;max-width:36em}a{color:#a6f03a}
+@media(max-width:760px){.top .w,.in{grid-template-columns:1fr;gap:28px;padding-block:32px}.top img{max-width:230px}.me img{width:88px;height:88px}}
+</style>
+</head>
+<body>
+<main>
+<section class="top"><div class="w">
+<div><h1><em>10</em> transition drills. <em>Free.</em></h1>
+<p>Full-court drills your team can run at the next practice. One page each, with diagrams.</p>
+<form id="f" method="post">
+<label>First name<input name="fields[first_name]" autocomplete="given-name"></label>
+<label>Email<input name="email_address" type="email" autocomplete="email" required></label>
+<input type="hidden" name="fields[source]" id="src">
+<button>Send me the drills</button>
+<p id="msg" role="status"></p>
+<small>You’ll get the PDF, then basketball drills and coaching emails from me. Unsubscribe anytime.</small>
+</form></div>
+<img src="cover.jpg" width="850" height="1100" alt="Cover of the 10 Transition Drills PDF">
+</div></section>
+<section class="w in">
+<img src="inside.jpg" width="850" height="1100" alt="A page from the PDF: the Beat the Chaser drill with two court diagrams, setup, steps and cues">
+<div><h2>What’s inside</h2><ul>
+<li>10 full-court drills, for groups of 6 up to a full team</li><li>Setup, steps and two diagrams for each one</li><li>Short cues to say out loud</li><li>A way to make every drill harder</li><li>A ready-made 30-minute practice block</li></ul></div>
+</section>
+<section class="me"><div class="w"><img src="coach-joe.jpg" width="320" height="320" alt="Coach Joe Goode in a gym"><p><b>I’m Coach Joe Goode.</b> I coach high school and AAU basketball in the Sacramento area. I post animated drills and plays at <a href="https://www.instagram.com/coachjoegoode/">@coachjoegoode</a>.</p></div></section>
+</main>
+<script>
+// Kit form number. The signup form cannot collect emails until this is filled in.
+const KIT_FORM_ID = '';
+const f = document.getElementById('f'), msg = document.getElementById('msg');
+const from = new URLSearchParams(location.search).get('from') || '';
+document.getElementById('src').value = /^[a-z]{1,12}$/.test(from) ? from : 'direct';
+if (KIT_FORM_ID) f.action = `https://app.kit.com/forms/${KIT_FORM_ID}/subscriptions`;
+f.addEventListener('submit', e => {
+  if (!KIT_FORM_ID) { e.preventDefault(); msg.textContent = 'Signups open soon. Please check back.'; }
+});
+</script>
+</body>
+</html>
