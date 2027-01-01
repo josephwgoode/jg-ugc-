@@ -11,3 +11,13 @@ Run: `npm i`, `node srv.js &`, then
 - `node snap.js sheet.jpg .4 5 1 5 10 20 30` for a contact sheet at those seconds
 - `node jitter.js` for a check of every joint for sudden jumps
 - `node render.js` for the full 1080x1920 60fps render into `chunks/` (about 30 minutes on 4 cores; skips finished chunks)
+
+## Plays with options: `plays/zone-2k`
+
+"Beat the 2-3 Zone" adds jump shots, layups, made baskets (with net movement), a shot meter and an instant-replay rewind. To run it, copy `sim.js`, `scene.js`, `main.js` and `cover.html` over the ones in this folder, and `timeline.json` into `assets/`. In `render.js`, set `N` to the frame count (2706).
+
+- `BR` in `sim.js` holds the branches: every read starts from the same possession and splits after 10.6 seconds of play time. Each branch adds moves (`m`), stances (`s`), jumps (`j`) and its own ball script.
+- `SEG` maps reel time to a branch and its play time. Rewinds ease in and out, so there is no cut.
+- `node chk.mjs` checks branch handoffs, player spacing, top speeds and ball position at each shot.
+
+Start from this version for any new play that has shots or more than one read.

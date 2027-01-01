@@ -1,0 +1,6 @@
+import{reel,SEG,warp,P}from'./sim.js';const R=reel(),ids=Object.keys(P);console.log('frames',R.length,'nan',R.filter(r=>JSON.stringify(r).includes('null,null')||ids.some(i=>!isFinite(r[i].x+r[i].hy))).length);
+// continuity across branch switches
+let pb=null;R.forEach((r,i)=>{if(i&&r.play.br!==R[i-1].play.br){let m=0;for(const id of ids)m=Math.max(m,Math.hypot(r[id].x-R[i-1][id].x,r[id].z-R[i-1][id].z));console.log('switch',(i/60).toFixed(2),R[i-1].play.br,'->',r.play.br,'tau',r.play.tau.toFixed(2),'maxmove',m.toFixed(3),'ball',Math.hypot(...r.b.map((v,j)=>v-R[i-1].b[j])).toFixed(3))}});
+const m={};R.forEach((f,q)=>{for(let i=0;i<10;i++)for(let j=i+1;j<10;j++){const d=Math.hypot(f[ids[i]].x-f[ids[j]].x,f[ids[i]].z-f[ids[j]].z);if(d<2.1&&f.play.k==0){const k=ids[i]+ids[j]+f.play.br;if(!m[k]||d<m[k][0])m[k]=[+d.toFixed(2),+(q/60).toFixed(2)]}}});console.log('close',JSON.stringify(m));
+const sp={};R.forEach((f,q)=>{if(f.play.k==0)for(const id of ids)if((sp[id]?.[0]??0)<f[id].sp)sp[id]=[+f[id].sp.toFixed(1),+(q/60).toFixed(2)]});console.log('peak ft/s',JSON.stringify(sp));
+for(const t of[2.9,4.08,20.27,20.56,26.42,27.6,33.6,33.9]){const r=R[Math.round(t*60)];console.log(t,'ball',r.b.map(v=>v.toFixed(1)).join())}
