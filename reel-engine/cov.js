@@ -1,0 +1,1 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920}});await p.goto('http://127.0.0.1:8123/cover.html',{waitUntil:'networkidle'});await p.waitForTimeout(500);await p.screenshot({path:'../out/pack-line-cover.jpg',type:'jpeg',quality:92});await b.close()})()

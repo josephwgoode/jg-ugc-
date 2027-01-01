@@ -1,0 +1,7 @@
+const {chromium}=require('playwright'),fs=require('fs'),{spawn}=require('child_process');const OUT='./chunks';fs.mkdirSync(OUT,{recursive:true});const N=3066,C=146,Q=[];for(let a=0;a<N;a+=C)Q.push([a,Math.min(N,a+C)]);const t0=Date.now();let done=0;
+const only=process.argv[2]?process.argv[2].split(',').map(Number):null;
+const W=async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('http://127.0.0.1:8123/index.html');await p.waitForFunction('window.ready',null,{timeout:180000});
+ while(Q.length){const[a,e]=Q.shift(),n=a/C,f=`${OUT}/${String(n).padStart(2,'0')}.mp4`;if(only?!only.includes(n):fs.existsSync(f))continue;const ff=spawn('ffmpeg',['-loglevel','error','-y','-f','image2pipe','-framerate','60','-c:v','mjpeg','-i','-','-c:v','libx264','-preset','veryfast','-crf','13','-pix_fmt','yuv420p','-threads','1',f+'.part.mp4'],{stdio:['pipe','inherit','inherit']});
+  for(let i=a;i<e;i++){const d=Buffer.from(await p.evaluate(t=>grab(t,1,.96),i/60),'base64');if(!ff.stdin.write(d))await new Promise(r=>ff.stdin.once('drain',r));done++;if(done%50===0)console.log(done,((Date.now()-t0)/done|0)+'ms/f')}
+  ff.stdin.end();await new Promise(r=>ff.on('close',r));fs.renameSync(f+'.part.mp4',f);console.log('chunk',n)}await b.close()};
+Promise.all([0,1,2,3].map(W)).then(()=>console.log('ALLDONE',(Date.now()-t0)/1000|0));

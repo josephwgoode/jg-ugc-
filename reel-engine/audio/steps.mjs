@@ -1,0 +1,1 @@
+import {simulate} from './sim.mjs';import fs from 'fs';const R=simulate(51.1),o=[];for(const id of Object.keys(R[0]).filter(k=>/^[ox]\d/.test(k)))for(let e=0;e<2;e++)for(let i=1;i<R.length;i++)if(R[i-1][id].f[e][1]>.03&&R[i][id].f[e][1]<=.03)o.push([R[i].t,R[i][id].sp,R[i][id].x]);fs.writeFileSync('vo/steps.json',JSON.stringify(o));console.log(o.length)
