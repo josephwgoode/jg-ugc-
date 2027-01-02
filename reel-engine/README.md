@@ -23,3 +23,5 @@ Run: `npm i`, `node srv.js &`, then
 Start from this version for any new play that has shots or more than one read.
 
 `plays/banana-split-2k` is the baseline inbounds version of the same setup: two branches (curl, backup cut), passer out of bounds, `N` = 2298.
+
+`plays/triangles-2k` is the zone spacing lesson: live triangles between a player and two defenders (`Tri` in `main.js`), a dribbling point guard, `N` = 2376.
