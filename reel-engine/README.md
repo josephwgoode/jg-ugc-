@@ -27,3 +27,5 @@ Start from this version for any new play that has shots or more than one read.
 `plays/triangles-2k` is the zone spacing lesson: live triangles between a player and two defenders (`Tri` in `main.js`), a dribbling point guard, `N` = 2376.
 
 `plays/stop-ball-2k` is the first full-court drill: a 94-foot court with two baskets and a coach figure (`scene.js`), plus slow-motion windows (`SLOW` in `sim.js`) and rewinds listed in `SEG`. `N` = 2508.
+
+`plays/triple-2k` is a half-court inbounds play with three endings (shoot, curl, slip). `run()` in `sim.js` turns a few waypoints into one smooth run at near-constant speed, which is the easy way to route a player around several screens. `N` = 2634.
