@@ -21,3 +21,5 @@ Run: `npm i`, `node srv.js &`, then
 - `node chk.mjs` checks branch handoffs, player spacing, top speeds and ball position at each shot.
 
 Start from this version for any new play that has shots or more than one read.
+
+`plays/banana-split-2k` is the baseline inbounds version of the same setup: two branches (curl, backup cut), passer out of bounds, `N` = 2298.
